@@ -49,8 +49,8 @@ export async function checkApiHealth() {
   try {
     const response = await fetch(`${API_URL}/health`, {
       method: "GET",
-      // Set short timeout
-      signal: AbortSignal.timeout(5000)
+      // Allow enough time for Render free-tier cold starts
+      signal: AbortSignal.timeout(30000)
     });
     return response.ok;
   } catch (error) {

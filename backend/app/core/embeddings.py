@@ -18,14 +18,9 @@ def get_embeddings():
     except ImportError:
         print(f"Loading hosted embedding model: {settings.EMBEDDING_MODEL} (production mode)...")
         from langchain_community.embeddings import HuggingFaceInferenceAPIEmbeddings
-        
-        # Fallback URL if api-inference.huggingface.co is blocked/unresolvable
-        api_url = None
-        try:
-            import socket
-            socket.getaddrinfo('api-inference.huggingface.co', 443)
-        except Exception:
-            api_url = f"https://router.huggingface.co/hf-inference/models/{settings.EMBEDDING_MODEL}"
+
+        # Use Hugging Face's current router endpoint (api-inference.huggingface.co is retired)
+        api_url = f"https://router.huggingface.co/hf-inference/models/{settings.EMBEDDING_MODEL}"
 
         api_key = settings.HF_TOKEN.strip() if settings.HF_TOKEN else ""
         return HuggingFaceInferenceAPIEmbeddings(
