@@ -17,13 +17,27 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [apiStatus, setApiStatus] = useState("connecting");
 
-  // Check API health on mount
+  // Check API health on mount and retry until connected
   useEffect(() => {
+    let cancelled = false;
+    let timerId;
+
     const pingHealth = async () => {
       const isOnline = await checkApiHealth();
-      setApiStatus(isOnline ? "connected" : "connecting");
+      if (cancelled) return;
+      if (isOnline) {
+        setApiStatus("connected");
+      } else {
+        setApiStatus("connecting");
+        timerId = setTimeout(pingHealth, 5000);
+      }
     };
+
     pingHealth();
+    return () => {
+      cancelled = true;
+      if (timerId) clearTimeout(timerId);
+    };
   }, []);
 
   // Handle scheme selection — also clears chat context
@@ -60,6 +74,7 @@ export default function Home() {
         };
 
         setMessages((prev) => [...prev, botMessage]);
+        setApiStatus("connected");
       } catch (error) {
         const errorMessage = {
           sender: "bot",
