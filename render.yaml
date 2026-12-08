@@ -17,7 +17,7 @@ services:
         sync: false          # Set manually in Render → Environment
 
       - key: GROQ_MODEL
-        value: llama-3.3-70b-versatile
+        value: llama-3.1-8b-instant
 
       - key: EMBEDDING_MODEL
         value: BAAI/bge-small-en-v1.5

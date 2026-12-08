@@ -4,7 +4,7 @@ from typing import List
 
 class Settings(BaseSettings):
     GROQ_API_KEY: str
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_MODEL: str = "llama-3.1-8b-instant"
     EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
     HF_TOKEN: str = ""
     VECTORSTORE_PATH: str = "./data/vectorstore"
