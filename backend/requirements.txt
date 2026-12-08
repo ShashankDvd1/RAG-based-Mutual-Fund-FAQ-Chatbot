@@ -12,3 +12,4 @@ pdfplumber>=0.11.0
 beautifulsoup4>=4.12.0
 requests>=2.31.0
 langchain-huggingface>=0.0.3
+fastembed>=0.3.0

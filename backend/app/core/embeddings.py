@@ -16,30 +16,17 @@ def get_embeddings():
             model_kwargs={'device': 'cpu'}
         )
     except ImportError:
-        print(f"Loading hosted embedding model: {settings.EMBEDDING_MODEL} (production mode)...")
-        import requests
+        print(f"Loading local ONNX embedding model: {settings.EMBEDDING_MODEL} (production mode)...")
+        from fastembed import TextEmbedding
         from langchain_core.embeddings import Embeddings
 
-        api_url = f"https://router.huggingface.co/hf-inference/models/{settings.EMBEDDING_MODEL}"
-        api_key = settings.HF_TOKEN.strip() if settings.HF_TOKEN else ""
+        model = TextEmbedding(model_name=settings.EMBEDDING_MODEL)
 
-        class HFRouterEmbeddings(Embeddings):
+        class FastEmbedWrapper(Embeddings):
             def embed_documents(self, texts: list[str]) -> list[list[float]]:
-                headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
-                resp = requests.post(
-                    api_url,
-                    headers=headers,
-                    json={"inputs": texts, "options": {"wait_for_model": True}},
-                    timeout=30,
-                )
-                if resp.status_code != 200:
-                    raise RuntimeError(f"HF API {resp.status_code}: {resp.text[:300]}")
-                data = resp.json()
-                if isinstance(data, dict) and "error" in data:
-                    raise RuntimeError(f"HF API error: {data['error']}")
-                return data
+                return [vec.tolist() for vec in model.embed(texts)]
 
             def embed_query(self, text: str) -> list[float]:
-                return self.embed_documents([text])[0]
+                return list(model.embed([text]))[0].tolist()
 
-        return HFRouterEmbeddings()
+        return FastEmbedWrapper()
